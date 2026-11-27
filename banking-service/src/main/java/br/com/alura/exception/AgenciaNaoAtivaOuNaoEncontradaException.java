@@ -2,8 +2,7 @@ package br.com.alura.exception;
 
 public class AgenciaNaoAtivaOuNaoEncontradaException extends RuntimeException {
 
-    public AgenciaNaoAtivaOuNaoEncontradaException() {
+    public AgenciaNaoAtivaOuNaoEncontradaException(String cnpj) {
+        super("Agência com CNPJ " + cnpj + " não está ativa ou não foi encontrada na Receita.");
     }
 }
-
-//src/main/java/com/alura/agencias/exception/AgenciaNaoAtivaOuNaoEncontradaException.java

@@ -1,63 +1,57 @@
-# banking-service
+# Banking Service
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+Serviço de cadastro de agências bancárias desenvolvido com **Quarkus**, criado durante o curso *Java e Quarkus: desenvolva aplicações Cloud Native* da Alura e evoluído com melhorias próprias.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+Antes de cadastrar uma agência, o serviço consulta uma API externa de situação cadastral pelo CNPJ. Só agências com situação **ATIVO** são gravadas.
 
-## Running the application in dev mode
+## Stack
 
-You can run your application in dev mode that enables live coding using:
+- Java 21 e Quarkus 3
+- Quarkus REST e REST Client
+- Hibernate ORM com Panache e PostgreSQL
+- Micrometer com Prometheus
+- JUnit 5 e Mockito (`@QuarkusTest`)
+- Docker e Docker Compose
 
-```shell script
+## Endpoints
+
+| Método | Caminho | Descrição |
+|---|---|---|
+| POST | `/agencias` | Cadastra a agência após validar o CNPJ |
+| GET | `/agencias/{id}` | Busca por ID (404 se não existir) |
+| PUT | `/agencias/{id}` | Atualiza nome, razão social e CNPJ |
+| DELETE | `/agencias/{id}` | Remove a agência |
+| GET | `/metrics` | Métricas no formato Prometheus |
+
+Métricas de negócio expostas: `agencia_adicionada_count` e `agencia_nao_adicionada_count`.
+
+## Como executar
+
+Modo de desenvolvimento (o Quarkus sobe um PostgreSQL com Dev Services se o Docker estiver ativo):
+
+```bash
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+Com Docker Compose (aplicação, PostgreSQL e Prometheus):
 
-## Packaging and running the application
-
-The application can be packaged using:
-
-```shell script
+```bash
 ./mvnw package
+docker compose up --build
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+A API de situação cadastral deve estar disponível em `http://localhost:8181`.
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+Testes:
 
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```bash
+./mvnw test
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+## Configuração
 
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
-```
-
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
-
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
-```
-
-You can then execute your native executable with: `./target/banking-service-1.0.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- REST ([guide](https://quarkus.io/guides/rest)): A Jakarta REST implementation utilizing build time processing and Vert.x. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it.
-- REST Client ([guide](https://quarkus.io/guides/rest-client)): Call REST services
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplify your persistence code for Hibernate ORM via the active record or the repository pattern
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
-- Micrometer metrics ([guide](https://quarkus.io/guides/micrometer)): Instrument the runtime and your application with dimensional metrics using Micrometer.
+| Variável | Descrição |
+|---|---|
+| `QUARKUS_CLIENT_HTTP` / `QUARKUS_CLIENT_HTTP_PORT` | Host e porta da API de situação cadastral |
+| `QUARKUS_DATASOURCE_HOST` / `QUARKUS_DATASOURCE_PORT` | Host e porta do PostgreSQL |
+| `QUARKUS_DATASOURCE_USERNAME` / `QUARKUS_DATASOURCE_PASSWORD` | Credenciais do banco |
